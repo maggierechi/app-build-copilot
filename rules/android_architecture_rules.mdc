@@ -1,0 +1,126 @@
+---
+description: >-
+  Android app architecture: the first-run architecture check and optional
+  rules for MVVM, MVI, Flow or LiveData, clean architecture, repositories,
+  and dependency injection. Read when implementing a screen.
+alwaysApply: false
+---
+
+# Android architecture rules
+
+This is the only architecture rules file. Do not copy these rules into the handoff, a skill, or another rule file.
+
+The agreed architecture for an app lives in that app’s `docs/architecture.md`. Every section below is optional. Follow a section only when `docs/architecture.md` says the app uses it.
+
+## Architecture check (first implement run)
+
+Run this when `docs/architecture.md` does not exist. Do it before writing any feature code.
+
+The new design wins. Base the suggested architecture on the interview specs and Figma for this redesign, not on how the current app is written. The current code may be a total makeover. Treat the old app as inventory only: what wrappers and libraries are already there, and what would need a new dependency.
+
+1. Warn the user: the overall architecture must be agreed before any feature is built.
+2. Read the **new design** first:
+   - Every ready `docs/screens/*.md` from this interview
+   - The Figma for those screens (UI type, navigation, loading and error states, data the screens need)
+   - Note what the new design needs: screens, shared state, offline or online data, background work, navigation
+3. Read the **current project** only as inventory. Check the build files and existing code for:
+   - What is already on the classpath (ViewModel, coroutines, Hilt, Room, Retrofit, and so on)
+   - Wrappers the app already depends on (permissions, analytics)
+   - Do **not** treat the old package layout, old pattern, or old state type as the default answer
+4. Propose an architecture that fits the **new design**. Prefer libraries already on the classpath when they fit. If a fit needs a new dependency, say so and ask before adding it.
+5. Play back, in plain language: what the new design needs, what the old app already has that can be reused, and what you recommend.
+6. Ask the user one area at a time, the way the **screen-workflow** skill asks (shared rule 7). The first option is the recommendation for the **new design**, with one line on why. Offer keeping the old approach only as a later option when it still fits. Include **Skip this question** and **I do not know, keep it for the report**.
+7. Never add a dependency, a layer, or a pattern without a yes.
+8. Write `docs/architecture.md` with the template below. Then build.
+
+On later runs, read `docs/architecture.md` and follow it. Ask only when a screen needs something the file does not cover, then add the answer to the file.
+
+### `docs/architecture.md` template
+
+```markdown
+# Architecture
+
+| Area | Decision |
+|------|----------|
+| UI | |
+| Pattern | |
+| State | |
+| Background work | |
+| Layers | |
+| Repository | |
+| Local data | |
+| Network | |
+| Dependency injection | |
+| Existing wrappers to reuse | |
+
+## Source
+New design from the screen specs / Figma. Old app used only as inventory.
+
+## Not used
+<Patterns and libraries this redesign deliberately does not use.>
+
+## Open
+<Anything still undecided.>
+```
+
+## MVVM
+
+- One ViewModel per screen. The screen renders state and sends user actions to the ViewModel.
+- The ViewModel owns presentation state and orchestration. Business rules belong in a repository or use case when the app has those layers.
+- Do not use `AndroidViewModel`. Pass what needs a `Context` in from a service.
+- Do not put a ViewModel in a reusable view or a reusable composable. Only the screen-level one.
+
+## MVI
+
+- Screen state is one immutable `UiState` data class.
+- User actions are a sealed `Intent` type. The screen calls one entry point, `onIntent(intent)`, instead of many separate ViewModel functions.
+- The ViewModel turns each intent into a new `UiState` with `copy`.
+- One-shot events (navigate, show a message) are a field in `UiState`. Use a `Channel` or `SharedFlow` only when the spec explains why.
+
+## StateFlow
+
+- Expose screen state as `StateFlow<UiState>`. Keep the `MutableStateFlow` private.
+- When state comes from an upstream `Flow`, use `stateIn(scope, SharingStarted.WhileSubscribed(5000), initial)`. A plain `MutableStateFlow` is fine when nothing is upstream.
+- XML screens collect with `repeatOnLifecycle(Lifecycle.State.STARTED)`. Compose screens use `collectAsStateWithLifecycle()`.
+- Do not mix `StateFlow` and `LiveData` in one screen.
+
+## LiveData
+
+- Use only when the app already uses `LiveData`.
+- Expose `LiveData` and keep the `MutableLiveData` private.
+- Observe with `viewLifecycleOwner` in a Fragment, or the Activity as owner.
+
+## Clean architecture
+
+- Layers: presentation (screens, ViewModels), domain (use cases, models), data (repositories, data sources).
+- Presentation depends on domain. Data implements domain interfaces. Domain depends on neither and has no Android imports.
+- Add a use case only when it holds a real rule or combines several repositories. Do not wrap a single repository call.
+- Map data models to domain models at the repository. Screens do not see database or network models.
+
+## Repository
+
+- One repository per data area. It is the only place a ViewModel gets that data from.
+- The repository decides cache versus network. The screen does not.
+- Repository functions are `suspend` or return `Flow` when the app uses coroutines.
+- Return the failures the app already models. Do not throw raw library exceptions into the ViewModel.
+
+## Dependency injection
+
+### Hilt
+
+- ViewModels use `@HiltViewModel` with `@Inject constructor`. No hand-written `ViewModelFactory`.
+- Provide services from a Hilt module. No hand-rolled singleton or service locator.
+- `@AndroidEntryPoint` on an Activity or Fragment that injects.
+
+### Koin
+
+- Declare dependencies in the app’s existing Koin modules. Get ViewModels with `koinViewModel()` or `by viewModel()`.
+
+### Manual
+
+- Construct dependencies where the app already does it. Pass them into the ViewModel with the app’s existing factory pattern.
+
+## Do not
+
+- Change the agreed architecture during a screen build. Ask, then update `docs/architecture.md`.
+- Add a library or a layer the user did not approve.

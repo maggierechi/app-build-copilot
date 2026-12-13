@@ -1,0 +1,92 @@
+---
+description: >-
+  Kotlin rules for Android screens. Read this file when implementing or
+  editing Kotlin for a screen.
+globs: "**/*.kt"
+alwaysApply: false
+---
+
+# Android Kotlin rules
+
+This is the only Kotlin rules file. Do not copy these rules into the handoff, a skill, or another rule file.
+
+## Match the screen
+
+- Write new screens in Kotlin. Register a new Activity in `AndroidManifest.xml`.
+- Match the file you are editing and the app’s `docs/architecture.md`. If that screen uses an Activity and `thread`, keep that.
+- Do not add coroutines, Flow, Hilt, or a new base class unless `docs/architecture.md` approves it.
+- Architecture patterns (MVVM, MVI, Flow, LiveData, layers, repositories, DI) are in **android_architecture_rules**.
+
+## Main thread
+
+- Do not decode bitmaps, read files, or call the network on the main thread.
+- Use the background approach the module already uses.
+- No `GlobalScope`. No `runBlocking`.
+
+## Lifecycle
+
+- Do not store an Activity or a View in a long-lived object.
+- Stop background work when the screen is destroyed.
+- In a Fragment, clear the binding in `onDestroyView`.
+
+## Nulls
+
+- Do not use `!!`.
+- If a value is missing, stop that action or show the error the spec already describes.
+
+## Idioms
+
+- Prefer `val` over `var`. Expose read-only collections (`List`, `Map`) at API boundaries.
+- Name booleans as assertions: `isLoading`, `hasError`. Not `loading`, `error`.
+
+## Cancellation
+
+- Never catch and swallow `CancellationException` in a broad `catch (e: Exception)`. Rethrow it.
+
+## Logging
+
+- No `println()` and no raw `android.util.Log` calls. Use the logger the project already uses.
+- Never log tokens, passwords, or personal data, at any level.
+
+## Strings
+
+- Put user-visible text in string resources, including button labels and content descriptions.
+- Reuse an existing string when the same copy already exists.
+- Counts use a `<plurals>` resource. Do not write `if (count == 1) "item" else "items"`.
+- Values inside a sentence use a format string with positional placeholders (`%1$s`, `%2$d`). Do not build sentences by concatenation.
+- Log messages, internal IDs, and analytics event names are not user-visible. Do not put them in string resources.
+
+## Secrets
+
+- Do not store tokens or passwords in plain `SharedPreferences`, a plain file, or a plain database table.
+- Do not use `EncryptedSharedPreferences` in new code. It is deprecated. Use the secure storage the project already has. If there is none, ask.
+
+## Project helpers
+
+- Use the project's existing helpers for permissions and insets.
+- Do not write a second permission request.
+
+## Rotation
+
+- Keep the state the neighboring screen keeps.
+- Do not add a new save-and-restore system for one screen.
+
+## Optional: only when the project uses it
+
+Apply a section only when the project already depends on that library, or `docs/architecture.md` approves it. Do not add the library to follow this section.
+
+### Version catalog
+
+- When the project has `gradle/libs.versions.toml`, every dependency and plugin version goes there. Do not write a version string in a module build file.
+- When the project has no catalog, keep its current style. Do not create one.
+
+### Coroutines
+
+- Launch from a scope that matches the work’s lifetime: `viewModelScope` for ViewModel work, `lifecycleScope` for work that must not outlive the Activity or Fragment, `rememberCoroutineScope()` for work started from a composable.
+- Disk and network on `Dispatchers.IO`. CPU-heavy work (parsing, sorting large lists) on `Dispatchers.Default`. Never on `Dispatchers.Main`.
+
+### WorkManager
+
+- Background work that must survive the screen (sync, retry an upload) is a WorkManager `WorkRequest`, not a coroutine launched from an Activity.
+- Declare `Constraints` (network, battery) on every request.
+- Use `enqueueUniqueWork` with an explicit policy for work that must not run twice.

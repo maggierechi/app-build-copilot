@@ -1,0 +1,46 @@
+---
+description: >-
+  Android XML View layout rules. Read with android_ui_rules when the screen
+  uses res/layout XML. Do not read for Compose-only or KMP screens.
+globs: "**/res/layout/**/*.xml"
+alwaysApply: false
+---
+
+# Android XML rules
+
+Use only for View XML screens. Also read **android_ui_rules**. Do not read **android_compose_rules** or **android_kmp_rules**.
+
+## Layout
+
+- No XML comments (`<!-- -->`) in layouts.
+- Prefer a shallow `ConstraintLayout`. A short vertical stack may be a `LinearLayout`. Do not copy Figma’s nested layout.
+- Icon + label row: one `TextView` with `drawableStartCompat` / `drawableEndCompat` and `drawablePadding`. Not a nested layout plus an `ImageView`.
+- Prefer `app:drawableStartCompat` and other AppCompat attributes over platform-only attributes.
+- `merge` on `<include>` roots when possible. `ViewStub` only for a rare heavy branch. No nested `ScrollView`s.
+- Prefer `0dp` plus constraints over measuring in `OnGlobalLayout`.
+- No `android:requiresApi` features in layouts without a fallback.
+
+## Buttons and ripples
+
+- Press feedback must match the button shape (see **android_ui_rules**).
+- For a custom filled / pill button: put fill + ripple in one `<ripple>` background whose shape item uses the same `corners` / oval as the design. Do not layer `android:foreground="?attr/selectableItemBackground"` on top of a separate rounded `shape` background.
+- `selectableItemBackgroundBorderless` is only for text / icon actions without a filled shape.
+
+## View Binding
+
+- Do not call `findViewById`.
+- Keep `viewBinding true` in the module `buildFeatures`.
+- Activities: `val binding = ActivityExampleBinding.inflate(layoutInflater)` then `setContentView(binding.root)`.
+- List and pager items: `ItemExampleBinding.inflate(inflater, parent, false)`.
+- Read and update views through `binding`, including included layouts.
+- Wire the Activity in **Kotlin**. Register a new Activity in `AndroidManifest.xml`. Do not create a new Activity in Java.
+
+## Edge-to-edge
+
+- Call `WindowCompat.setDecorFitsSystemWindows(window, false)` before `setContentView`.
+- After the content view is set, pad once: top bar as the top view, bottom bar or button container as the bottom view. Omit a side to pad the root.
+
+## Vectors
+
+- Save a Figma SVG as one vector drawable in `res/drawable/` (a single XML file). Reference `@drawable/...`.
+- For PNG density buckets, reference `@drawable/...` from XML. Android picks the bucket.

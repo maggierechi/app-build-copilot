@@ -1,0 +1,37 @@
+---
+description: >-
+  Jetpack Compose layout rules. Read with android_ui_rules for Android Compose
+  and for Compose Multiplatform. Do not read for XML-only screens.
+globs: "**/*.{kt,kts}"
+alwaysApply: false
+---
+
+# Android Compose rules
+
+Use for Jetpack Compose on Android and for Compose Multiplatform. Also read **android_ui_rules**. For Multiplatform, also read **android_kmp_rules**. Do not read **android_xml_rules**.
+
+## Layout
+
+- Match the project’s Compose theme, spacing, and components.
+- Root: `Scaffold` (or the project’s scaffold) with the correct `contentWindowInsets`. Pad once.
+- Long collections: `LazyColumn` / `LazyRow` with `key`. Do not use `Column` plus `verticalScroll` for an unbounded list.
+- Size with `fillMaxWidth`, `weight`, `Arrangement`, and Scaffold `PaddingValues`. No hardcoded `390.dp`.
+- Keep composition shallow. Extract a composable when it is reused or the parent is unreadable, not once per Figma layer.
+- Hoist state out of item lambdas. Do not allocate heavy objects in `draw` or `layout`. Do not wrap every modifier in `remember`.
+- State hoisting: a composable that reports an event takes a lambda (`onSubmit: () -> Unit`). Only the screen-level composable talks to the ViewModel.
+- No business logic in a composable body or click lambda (parsing, retry rules, formatting beyond display). Move it to the ViewModel or a service.
+- Do not keep the same state in a composable and in the ViewModel’s `UiState`. `UiState` is the source of truth. Use `remember` / `rememberSaveable` only for UI-only state (a dialog open, scroll position).
+- Add a `@Preview` with sample data for every non-trivial composable.
+- Images: use a painter or resource already in the module. Give an explicit size. Ask if the asset is missing.
+- Use the Compose BOM the project already has. Do not add Accompanist or experimental APIs unless the project already depends on them.
+- Host with `setContent` in a Kotlin Activity or Fragment. Register a new Activity in the manifest.
+
+## Edge-to-edge
+
+- Use `Modifier.windowInsetsPadding`, Scaffold `contentWindowInsets`, and `imePadding()` on the focused column when there are inputs.
+- Do not pad twice if Scaffold already consumes insets.
+- Never hardcode a bottom inset.
+
+## Vectors
+
+- Prefer a vector or painter already in the module. If you import a Figma SVG, put it where this Android Compose module already keeps drawables.

@@ -1,0 +1,26 @@
+---
+description: >-
+  Compose Multiplatform extras. Read with android_ui_rules and
+  android_compose_rules when the screen is shared Compose Multiplatform / KMP.
+  Do not read for XML-only screens.
+globs: "**/commonMain/**/*.kt"
+alwaysApply: false
+---
+
+# Compose Multiplatform rules
+
+Use only when the app is Kotlin Multiplatform plus Compose Multiplatform. Also read **android_ui_rules** and **android_compose_rules**. Do not read **android_xml_rules**.
+
+Shared UI runs on Android and iOS from the shared source set (often `commonMain`). Do not put shared UI in an Android-only or iOS-only source set.
+
+## Shared UI
+
+- No XML, Views, or UIKit in shared UI.
+- Put screens, theme, and shared UI in the shared Compose source set. Avoid Android-only or iOS-only UI APIs in common code.
+- Match Figma colors and type exactly (hex, weight, size, line height, letter spacing). Prefer a small shared theme. Do not invent a large design-system layer.
+
+## Assets and strings
+
+- Missing images and icons: SVG in the project’s Compose drawable resources (typically `composeResources/drawable/`).
+- If the prompt says assets already exist, do not import them. Map by name to files already there.
+- Do not hardcode user-facing strings in composables. Put copy in Compose string resources (typically `composeResources/values/strings.xml`) and load with `stringResource`. Reuse an existing key when the copy already exists.

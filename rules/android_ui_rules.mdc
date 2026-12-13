@@ -1,0 +1,90 @@
+---
+description: >-
+  Shared Android UI rules for every screen: sizing, insets, images, Lottie.
+  Read this plus the stack file(s): android_xml_rules, or android_compose_rules
+  (plus android_kmp_rules for Compose Multiplatform).
+globs: "**/*.{xml,kt}"
+alwaysApply: false
+---
+
+# Android UI rules (shared)
+
+Shared UI rules only. Stack rules live in **android_xml_rules**, **android_compose_rules**, or **android_kmp_rules**. Read this file plus the stack file(s) for this screen: XML, or Compose (plus KMP for Compose Multiplatform). Do not read the others. Do not copy these rules into the handoff or a skill.
+
+Match the screen you are changing. Do not add a Compose screen to a View-only module unless the user asks.
+
+Read `minSdk` / `minSdkVersion` from the project Gradle file. Prefer AndroidX / AppCompat. Do not use APIs that exist only above minSdk unless a backport is already on the classpath.
+
+## Every screen
+
+- One screen is one layout or one root composable. Extract a child only when it is reused or the parent is hard to read.
+- Do not clone Figma’s phone width (for example 390). Use `match_parent` / `0dp` / `fillMaxWidth` and the project’s spacing.
+- Do not add tablet, landscape, or `sw600dp` layouts unless the design or spec requires a different structure.
+- Same structure on every screen size. Use resource qualifiers only for spacing or a real layout break.
+- Text that is one line in the design: `sp`, `maxLines`, ellipsize. Copy that can grow wraps.
+- If the body can exceed a short phone, scroll the body. Do not scroll the app bar or a persistent button.
+- Reuse an existing style, color, dimension, or string when it matches. Do not invent a second design system.
+- If a font from Figma is missing, ask. Do not substitute one.
+- No extra wrappers “for future flexibility.”
+
+## Edge-to-edge
+
+- Draw behind the status bar and the system navigation bar. Pad content. Do not assume a 24dp status bar.
+- If the project already has an insets helper, use it. Do not add a second listener.
+- Handle status bars, navigation bars (or system bars), display cutout, and the keyboard when the screen has text fields.
+- Apply insets once at the screen root. Do not pad every child.
+- Gesture nav and 3-button nav both come from navigation bars. Never hardcode 48dp as a bottom inset.
+- Do not use `fitsSystemWindows` as the whole solution.
+- Full-bleed images stay unpadded so they draw behind the system bars.
+- A full-screen screen with no bottom bar must keep the last button and the last scroll content above the system navigation bar.
+- Stack-specific inset calls are in the stack rules file.
+
+## Accessibility
+
+- Every icon-only button has a content description from string resources.
+- Decorative images have an explicit null content description (`contentDescription = null`, or `android:importantForAccessibility="no"` in XML).
+- Tappable targets are at least 48×48dp, even when the icon is smaller.
+- Text sizes use `sp`, never `dp`.
+
+## Press feedback / ripples
+
+- Tap highlight and ripple must follow the **visible button shape** (pill, rounded rect, circle). Never spill past the corners or outside the drawn background.
+- Do not put a rectangular `selectableItemBackground` (or any unbounded/rect ripple) as `android:foreground` / overlay on a rounded or custom-shaped button.
+- Prefer a ripple (or indication) whose mask / clipped content matches the same corners and shape as the button fill. Reuse an existing project ripple drawable or Material button when it already matches.
+- Text-only actions may use borderless ripple; filled / outlined / shaped buttons must clip press feedback to their outline.
+
+## Images and icons
+
+- Reuse an existing icon only when **shape and color** both match. Same shape in another color is the wrong asset. Do not pick an icon because the function is similar. Do not invent art.
+- Put each image where the design puts it. Do not redraw it. Do not leave a Figma URL in the layout.
+- Do not decode a full-resolution bitmap in a layout. Set an explicit size. Do not leave both dimensions `wrap_content` on a large bitmap.
+- Before you finish, check every image file, its slot, and its size.
+- **Vectors first.** Icons, logos, and simple illustrations come back from Figma `download_assets` as `svgAssets`. Save that SVG. Do not also export that node as PNG. Where to put the file is in the stack rules.
+- **PNG density export** only for a real raster: a photo, or a node that has no SVG. Treat the node’s size in Figma as **mdpi (1×)**. Export that node as PNG five times with Figma `download_assets`: `defaultFormat` `png`, and `defaultScale` once each at **1, 1.5, 2, 3, 4**. Save the same drawable name into:
+
+  | Bucket | Scale | Example if the node is 24×24 in Figma |
+  |--------|-------|----------------------------------------|
+  | `res/drawable-mdpi` | 1× | 24×24 px |
+  | `res/drawable-hdpi` | 1.5× | 36×36 px |
+  | `res/drawable-xhdpi` | 2× | 48×48 px |
+  | `res/drawable-xxhdpi` | 3× | 72×72 px |
+  | `res/drawable-xxxhdpi` | 4× | 96×96 px |
+
+- Pixel size is `Figma width × scale` by `Figma height × scale` (whole pixels). The 24×24 row is only an example.
+- Call `download_assets` on **each image node**, not on the whole screen.
+- Do not put one PNG in `drawable/` and skip the other buckets.
+- Ask only when the node cannot be exported as an SVG or as these PNGs.
+
+## Lottie
+
+Coach marks, loaders, and other motion use **Lottie JSON**. Never GIF.
+
+- Put files in `res/raw/` as `.json` (for example `editor_zoom_coach.json`).
+- Play them with `LottieAnimationView` (`com.airbnb.android:lottie`).
+- Do not download or export Figma motion as GIF. Do not load it with Glide `asGif()`.
+- If Figma cannot give a Lottie JSON file, **stop and ask** the user for the `.json` files. Do not substitute a GIF or a still image.
+
+## Do not
+
+- Add a second copy of these rules in a skill, the handoff, or another `.mdc`.
+- Invent click, tap, or navigation. Behavior comes from the screen spec.

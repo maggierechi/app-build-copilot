@@ -1,0 +1,11 @@
+{
+  "name": "app-build-copilot",
+  "owner": { "name": "Megi" },
+  "plugins": [
+    {
+      "name": "app-build-copilot",
+      "source": "./",
+      "description": "Interview a Figma flow for edge cases, then build the screen from the agreed spec."
+    }
+  ]
+}
