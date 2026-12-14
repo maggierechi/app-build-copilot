@@ -2,6 +2,11 @@
 
 Bump the version in both `.cursor-plugin/plugin.json` and `.claude-plugin/plugin.json` whenever a change affects how the co-pilot behaves for developers.
 
+## 1.1.0
+
+- Added the `review-crash-anr` skill: an optional full-codebase audit for crashes, ANRs, and critical bugs.
+- Added the `review-code-for-overengineering` skill: an optional audit for unnecessary abstractions and complexity. Report only; it changes nothing until approved.
+
 ## 1.0.0
 
 First release.

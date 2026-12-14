@@ -1,6 +1,6 @@
 {
   "name": "app-build-copilot",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "App co-pilot for makeovers and new features: interviews a Figma flow for edge cases into a behavior spec, then builds the screen from it (Android XML, Compose, Compose Multiplatform).",
   "author": {
     "name": "Megi"

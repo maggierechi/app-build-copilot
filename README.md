@@ -1,12 +1,15 @@
 # App Build Copilot
 
-A co-pilot for app makeovers and new features. It interviews the Figma design for edge cases **before** you code, writes what was agreed into a spec, then builds the screen from that spec.
+App Build Copilot is a Claude Code/Cursor plugin which is created to facilitate the entire building journey. It starts by interviewing the developer about the design flow and edge cases, then produces a spec file that guides the implementation. The co-pilot ensures that the build follows the design and handles all scenarios, reducing guesswork and miscommunication.
+It continues guiding the developer through the implementation phase, asking only about blockers and ensuring that the architecture is consistent with the design and the features are implemented correctly.
 
-Works in **Cursor** and **Claude Code**. Android: View XML, Jetpack Compose, Compose Multiplatform.
+Two commands:                                                                                                      
+ - /start-screen-interview: questions only, no code. Produces docs/screens/<screen>.md.                             
+ - /start-screen-implement: builds the screen once its spec is ready.
 
 ## Why
 
-Figma usually covers the happy path. Empty, error, and loading states, dead ends, and notes that disagree with the design only show up mid-build, and then the AI guesses or you stop to ask. Building screen by screen without the whole flow can also break settled features.
+During product design usually is covered the happy path, and sometimes it misses edge cases. Empty, error, and loading states, dead ends, and notes that disagree with the design only show up mid-build, and then the AI guesses, or you stop to ask. Building screen by screen without the whole flow can also break settled features.
 
 The co-pilot moves those questions before the first line of code, and keeps the answers in a spec file the build follows.
 
@@ -71,7 +74,7 @@ See [examples/sample-spec.md](examples/sample-spec.md) for what a ready spec loo
 
 ## Working as a team
 
-- **Commit `docs/screens/` and `docs/architecture.md`** to the app repo. Everyone builds from the same specs and architecture.
+- **Consider commiting `docs/screens/` and `docs/architecture.md`** to the app repo. Everyone builds from the same specs and architecture, but this depends on the application.
 - **The Status is the handoff.** One developer can run the interview and another can build once the spec is `ready`.
 - **One screen per spec.** A feature flow produces one spec per screen, linked under Related screens.
 - **Don't edit specs to skip the interview.** If something changes, rerun the interview for that screen so the open questions stay honest.
@@ -104,12 +107,18 @@ Connect Figma if needed: `claude mcp add --transport http figma https://mcp.figm
 | `skills/screen-workflow/implement.md` | Implement mode |
 | `skills/screen-workflow/gap-report.md` | Gap Analysis Report format |
 | `skills/screen-workflow/templates/screen-spec.md` | Spec template |
+| `skills/review-crash-anr/SKILL.md` | Optional crash, ANR, and critical-bug audit |
+| `skills/review-code-for-overengineering/SKILL.md` | Optional overengineering audit, report only |
 | `rules/android_*.mdc` | Android coding rules. Cursor loads them as rules; both tools read them when building |
 | `examples/sample-spec.md` | A finished spec |
 
 ## Optional checks
 
-After a build, you can run `/review-crash-anr` (crash, ANR, and critical-bug audit) or `/review-code-for-overengineering` (simplicity audit, report only) if you have them installed. They are separate from this plugin and still a work in progress.
+After a build, run `/review-crash-anr` for a full-codebase audit of crash, ANR, and critical-bug risks. It reports findings by severity with file paths and fix snippets, and does not edit code unless you ask.
+
+Run `/review-code-for-overengineering` to find unnecessary abstractions, overly complex patterns, speculative generality, and redundant layers. It reports each one with a simpler alternative and a risk level, and changes nothing until you approve.
+
+Both checks are still a work in progress, you can contribute or use other available tools. 
 
 ## Contributing
 
