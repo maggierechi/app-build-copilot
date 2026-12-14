@@ -1,15 +1,19 @@
 # App Build Copilot
 
-App Build Copilot is a Claude Code/Cursor plugin which is created to facilitate the entire building journey. It starts by interviewing the developer about the design flow and edge cases, then produces a spec file that guides the implementation. The co-pilot ensures that the build follows the design and handles all scenarios, reducing guesswork and miscommunication.
-It continues guiding the developer through the implementation phase, asking only about blockers and ensuring that the architecture is consistent with the design and the features are implemented correctly.
+A Claude Code / Cursor plugin that helps Android developers turn Figma designs into working screens without guessing.
 
-Two commands:                                                                                                      
- - /start-screen-interview: questions only, no code. Produces docs/screens/<screen>.md.                             
- - /start-screen-implement: builds the screen once its spec is ready.
+Figma usually shows the happy path. This plugin reads your Figma flow, asks you about everything the design leaves out (errors, empty states, loading, long text, dead ends), and writes the answers into a spec file. It then builds the screen from that spec and only stops to ask when something actually blocks it.
+
+**Two commands:**
+
+- `/start-screen-interview`: questions only, no code. Produces `docs/screens/<screen>.md`.
+- `/start-screen-implement`: builds the screen once its spec is `ready`.
+
+Supports View XML, Jetpack Compose and Compose Multiplatform.
 
 ## Why
 
-During product design usually is covered the happy path, and sometimes it misses edge cases. Empty, error, and loading states, dead ends, and notes that disagree with the design only show up mid-build, and then the AI guesses, or you stop to ask. Building screen by screen without the whole flow can also break settled features.
+Designs usually cover the happy path and can miss edge cases. Empty, error, and loading states, dead ends, and notes that disagree with the design only show up mid-build, and then the AI guesses, or you stop to ask. Building screen by screen without the whole flow can also break settled features.
 
 The co-pilot moves those questions before the first line of code, and keeps the answers in a spec file the build follows.
 
@@ -119,6 +123,10 @@ After a build, run `/review-crash-anr` for a full-codebase audit of crash, ANR, 
 Run `/review-code-for-overengineering` to find unnecessary abstractions, overly complex patterns, speculative generality, and redundant layers. It reports each one with a simpler alternative and a risk level, and changes nothing until you approve.
 
 Both checks are still a work in progress, you can contribute or use other available tools. 
+
+## Related
+
+[Product Build Copilot](https://github.com/maggierechi/product-build-copilot) (work in progress) runs a feature-level interview for product engineers on any stack, covering product and engineering gaps. It writes no code.
 
 ## Contributing
 
